@@ -11,7 +11,7 @@ import sample.utils.DbUtils;
 public class OrderDAO {
 
     private static final String ADD_ORDER_TO_DATABASE = "INSERT INTO Orders(orderID,userID,total,dateOrderNew) VALUES (?,?,?,?) ";
-    private static final String GET_MAX_ORDER_ID = "SELECT TOP 1 orderID FROM  Orders ORDER BY orderID DESC";
+    private static final String GET_MAX_ORDER_ID = "SELECT orderID FROM Orders ORDER BY orderID DESC LIMIT 1";
     private static final String GET_ORDER_LIST = "SELECT B.orderID,B.userID,A.name, B.total,B.dateOrderNew FROM Accounts A,Orders B WHERE A.userID = B.userID";
 
     public boolean addCartToDataBase(int cartID, int userID, double totalPrice, String orderDateTime) throws SQLException {

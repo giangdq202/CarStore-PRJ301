@@ -12,7 +12,7 @@ import sample.utils.DbUtils;
         private static final String UPDATE_PRODUCT_TODATABASE_FROM_SHOPPING = "UPDATE Products SET quantity = quantity - ? WHERE productID = ? ";
         private static final String GET_PRODUCT_LIST = "SELECT productID,productName,price,quantity FROM Products";
         private static final String UPDATE_PRODUCT_FROM_MANAGER = "UPDATE Products SET quantity = ?, price = ? WHERE productID = ? ";
-        private static final String GET_MAX_PRODUCT_ID = "SELECT TOP 1  productID FROM Products  ORDER BY productID DESC";
+        private static final String GET_MAX_PRODUCT_ID = "SELECT productID FROM Products ORDER BY productID DESC LIMIT 1";
         private static final String CHECK_DUPLIACTE_PRODUCT_NAME = "SELECT productName FROM Products WHERE productName = ?";
         private static final String ADD_PRODUCT = "INSERT INTO Products(productName,price,quantity) VALUES(?,?,?)";
 
