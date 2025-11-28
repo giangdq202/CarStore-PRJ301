@@ -3,6 +3,7 @@ package sample.utils;
 import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -99,7 +100,7 @@ public class DbUtils {
             );
             
             // Chèn dữ liệu mẫu nếu bảng Accounts trống
-            var rs = stmt.executeQuery("SELECT COUNT(*) FROM Accounts");
+            ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM Accounts");
             if (rs.next() && rs.getInt(1) == 0) {
                 insertSampleData(conn);
             }

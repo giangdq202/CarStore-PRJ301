@@ -1,4 +1,52 @@
 # CarStore-PRJ301
+
+## 🚀 Hướng dẫn chạy project
+
+### Yêu cầu
+- **Java JDK 8+** (chỉ cần Java, không cần cài thêm gì khác!)
+
+### Cách chạy
+
+#### macOS / Linux
+```bash
+cd ShoppingManagement
+
+# Chạy ứng dụng
+./gradlew appRun
+```
+
+#### Windows
+```cmd
+cd ShoppingManagement
+
+# Chạy ứng dụng  
+gradlew.bat appRun
+```
+
+Sau đó truy cập: http://localhost:8080/ShoppingManagement
+
+### Các lệnh khác
+```bash
+# Build WAR file
+./gradlew war
+
+# Clean build
+./gradlew clean build
+```
+
+### 📦 Database
+Project sử dụng **SQLite** - database sẽ được tạo tự động khi chạy lần đầu tại `~/StoreManagement.db`
+
+### 🔐 Tài khoản mặc định
+| Vai trò | Username | Password |
+|---------|----------|----------|
+| Quản lý | hoanganh | 1 |
+| Quản lý | thanhtruc | 1 |
+| Khách hàng | trancanh | 1 |
+| Khách hàng | minhquan | 1 |
+
+---
+
 # I. Tổng quan
 ## 1. Giới thiệu
 ## 2. Cơ sở dữ liệu
