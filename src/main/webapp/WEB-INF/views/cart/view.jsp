@@ -39,17 +39,10 @@
                             <tr class="border-t">
                                 <td class="px-4 py-4">
                                     <div class="flex items-center">
-                                        <c:choose>
-                                            <c:when test="${not empty item.product.imageUrl}">
-                                                <img src="${pageContext.request.contextPath}${item.product.imageUrl}" alt="${item.product.name}" 
-                                                     class="w-16 h-16 object-cover rounded mr-4">
-                                            </c:when>
-                                            <c:otherwise>
-                                                <div class="w-16 h-16 bg-gray-200 rounded mr-4 flex items-center justify-center">
-                                                    <i class="fas fa-car text-gray-400"></i>
-                                                </div>
-                                            </c:otherwise>
-                                        </c:choose>
+                                        <img src="${pageContext.request.contextPath}/assets/images/products/car${(item.product.id % 2) + 1}.jpg" 
+                                             alt="${item.product.name}" 
+                                             class="w-16 h-16 object-cover rounded mr-4"
+                                             onerror="this.src='${pageContext.request.contextPath}/assets/images/products/car1.jpg'">
                                         <div>
                                             <p class="font-semibold">${item.product.name}</p>
                                         </div>

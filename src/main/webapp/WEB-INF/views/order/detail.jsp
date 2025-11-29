@@ -57,10 +57,10 @@
                         <tr class="border-t">
                             <td class="px-4 py-3">
                                 <div class="flex items-center">
-                                    <c:if test="${not empty item.product}">
-                                        <img src="${pageContext.request.contextPath}${item.product.imageUrl}" alt="${item.productName}" 
-                                             class="w-12 h-12 object-cover rounded mr-3">
-                                    </c:if>
+                                    <img src="${pageContext.request.contextPath}/assets/images/products/car${(item.productId % 2) + 1}.jpg" 
+                                         alt="${item.productName}" 
+                                         class="w-12 h-12 object-cover rounded mr-3"
+                                         onerror="this.src='${pageContext.request.contextPath}/assets/images/products/car1.jpg'">
                                     <span class="font-semibold">${item.productName}</span>
                                 </div>
                             </td>

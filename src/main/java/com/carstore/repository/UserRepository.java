@@ -151,10 +151,10 @@ public class UserRepository {
      * Tạo user mới (password will be hashed)
      */
     public User save(User user) {
-        String sql = "INSERT INTO users (username, password, full_name, email, role) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (username, password, full_name, email, role, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))";
         
         try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, user.getUsername());
             stmt.setString(2, PasswordUtil.hash(user.getPassword())); // Hash password
@@ -164,9 +164,12 @@ public class UserRepository {
             
             stmt.executeUpdate();
             
-            ResultSet keys = stmt.getGeneratedKeys();
-            if (keys.next()) {
-                user.setId(keys.getInt(1));
+            // SQLite: get last inserted id
+            try (Statement idStmt = conn.createStatement();
+                 ResultSet rs = idStmt.executeQuery("SELECT last_insert_rowid()")) {
+                if (rs.next()) {
+                    user.setId(rs.getInt(1));
+                }
             }
             
             log.info("Created new user: {}", user.getUsername());
