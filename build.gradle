@@ -30,7 +30,17 @@ dependencies {
     // SQLite JDBC
     implementation 'org.xerial:sqlite-jdbc:3.44.1.0'
     
-    // JSON processing (optional, for API)
+    // HikariCP - Connection Pool
+    implementation 'com.zaxxer:HikariCP:5.1.0'
+    
+    // BCrypt - Password Hashing
+    implementation 'at.favre.lib:bcrypt:0.10.2'
+    
+    // SLF4J + Logback - Logging
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+    
+    // JSON processing
     implementation 'com.google.code.gson:gson:2.10.1'
 }
 

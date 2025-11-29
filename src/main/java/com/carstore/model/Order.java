@@ -37,6 +37,10 @@ public class Order {
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
     
+    public String getCustomerName() {
+        return user != null ? user.getFullName() : "User #" + userId;
+    }
+    
     public BigDecimal getTotalAmount() { return totalAmount; }
     public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
     
@@ -58,6 +62,7 @@ public class Order {
         private int id;
         private int orderId;
         private int productId;
+        private String productName;
         private Product product;
         private int quantity;
         private BigDecimal price;
@@ -66,6 +71,7 @@ public class Order {
         
         public OrderItem(Product product, int quantity) {
             this.productId = product.getId();
+            this.productName = product.getName();
             this.product = product;
             this.quantity = quantity;
             this.price = product.getPrice();
@@ -79,6 +85,9 @@ public class Order {
         
         public int getProductId() { return productId; }
         public void setProductId(int productId) { this.productId = productId; }
+        
+        public String getProductName() { return productName; }
+        public void setProductName(String productName) { this.productName = productName; }
         
         public Product getProduct() { return product; }
         public void setProduct(Product product) { this.product = product; }

@@ -35,18 +35,45 @@
                     <c:choose>
                         <c:when test="${sessionScope.user != null}">
                             <div class="flex items-center space-x-4">
-                                <span><i class="fas fa-user"></i> ${sessionScope.user.fullName}</span>
-                                <c:if test="${sessionScope.user.manager}">
-                                    <a href="${pageContext.request.contextPath}/admin" class="hover:text-blue-200">
-                                        <i class="fas fa-cog"></i> Admin
-                                    </a>
-                                </c:if>
-                                <a href="${pageContext.request.contextPath}/orders" class="hover:text-blue-200">
-                                    <i class="fas fa-box"></i> Orders
-                                </a>
-                                <a href="${pageContext.request.contextPath}/logout" class="hover:text-blue-200">
-                                    <i class="fas fa-sign-out-alt"></i> Logout
-                                </a>
+                                <%-- Role Badge --%>
+                                <c:choose>
+                                    <c:when test="${sessionScope.user.role == 'ADMIN'}">
+                                        <span class="px-2 py-1 bg-red-500 rounded text-xs font-bold">ADMIN</span>
+                                    </c:when>
+                                    <c:when test="${sessionScope.user.role == 'MANAGER'}">
+                                        <span class="px-2 py-1 bg-purple-500 rounded text-xs font-bold">MANAGER</span>
+                                    </c:when>
+                                </c:choose>
+                                
+                                <%-- User Dropdown --%>
+                                <div class="relative group">
+                                    <button class="flex items-center hover:text-blue-200 py-2">
+                                        <i class="fas fa-user-circle mr-1"></i> ${sessionScope.user.fullName}
+                                        <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                                    </button>
+                                    <div class="absolute right-0 top-full w-48 bg-white rounded-md shadow-lg py-1 z-50 invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200">
+                                        <a href="${pageContext.request.contextPath}/profile" 
+                                           class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                            <i class="fas fa-user mr-2"></i> My Profile
+                                        </a>
+                                        <a href="${pageContext.request.contextPath}/orders" 
+                                           class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                            <i class="fas fa-box mr-2"></i> My Orders
+                                        </a>
+                                        <c:if test="${sessionScope.user.manager}">
+                                            <hr class="my-1">
+                                            <a href="${pageContext.request.contextPath}/admin" 
+                                               class="block px-4 py-2 text-purple-700 hover:bg-gray-100">
+                                                <i class="fas fa-cog mr-2"></i> Admin Panel
+                                            </a>
+                                        </c:if>
+                                        <hr class="my-1">
+                                        <a href="${pageContext.request.contextPath}/logout" 
+                                           class="block px-4 py-2 text-red-600 hover:bg-gray-100">
+                                            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
                         </c:when>
                         <c:otherwise>

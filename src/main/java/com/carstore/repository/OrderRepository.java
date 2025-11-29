@@ -17,6 +17,7 @@ import java.util.Optional;
 public class OrderRepository {
     
     private final ProductRepository productRepo = new ProductRepository();
+    private final UserRepository userRepo = new UserRepository();
     
     /**
      * Tìm order theo ID
@@ -33,6 +34,8 @@ public class OrderRepository {
             if (rs.next()) {
                 Order order = mapRow(rs);
                 order.setItems(findOrderItems(conn, id));
+                // Load user
+                userRepo.findById(order.getUserId()).ifPresent(order::setUser);
                 return Optional.of(order);
             }
             
@@ -59,6 +62,8 @@ public class OrderRepository {
             while (rs.next()) {
                 Order order = mapRow(rs);
                 order.setItems(findOrderItems(conn, order.getId()));
+                // Load user
+                userRepo.findById(order.getUserId()).ifPresent(order::setUser);
                 orders.add(order);
             }
             
@@ -83,6 +88,8 @@ public class OrderRepository {
             while (rs.next()) {
                 Order order = mapRow(rs);
                 order.setItems(findOrderItems(conn, order.getId()));
+                // Load user
+                userRepo.findById(order.getUserId()).ifPresent(order::setUser);
                 orders.add(order);
             }
             
@@ -98,22 +105,26 @@ public class OrderRepository {
      */
     public Order save(Order order) {
         String sqlOrder = "INSERT INTO orders (user_id, total_amount, status) VALUES (?, ?, ?)";
-        String sqlItem = "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)";
+        String sqlItem = "INSERT INTO order_items (order_id, product_id, product_name, quantity, price) VALUES (?, ?, ?, ?, ?)";
+        String sqlLastId = "SELECT last_insert_rowid()";
         
         try (Connection conn = Database.getConnection()) {
             conn.setAutoCommit(false);
             
             try {
                 // Insert order
-                try (PreparedStatement stmt = conn.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS)) {
+                try (PreparedStatement stmt = conn.prepareStatement(sqlOrder)) {
                     stmt.setInt(1, order.getUserId());
                     stmt.setBigDecimal(2, order.getTotalAmount());
                     stmt.setString(3, order.getStatus().name());
                     stmt.executeUpdate();
-                    
-                    ResultSet keys = stmt.getGeneratedKeys();
-                    if (keys.next()) {
-                        order.setId(keys.getInt(1));
+                }
+                
+                // Get last inserted ID (SQLite specific)
+                try (Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(sqlLastId)) {
+                    if (rs.next()) {
+                        order.setId(rs.getInt(1));
                     }
                 }
                 
@@ -122,8 +133,9 @@ public class OrderRepository {
                     for (OrderItem item : order.getItems()) {
                         stmt.setInt(1, order.getId());
                         stmt.setInt(2, item.getProductId());
-                        stmt.setInt(3, item.getQuantity());
-                        stmt.setBigDecimal(4, item.getPrice());
+                        stmt.setString(3, item.getProductName());
+                        stmt.setInt(4, item.getQuantity());
+                        stmt.setBigDecimal(5, item.getPrice());
                         stmt.addBatch();
                     }
                     stmt.executeBatch();
@@ -180,10 +192,11 @@ public class OrderRepository {
                 item.setId(rs.getInt("id"));
                 item.setOrderId(rs.getInt("order_id"));
                 item.setProductId(rs.getInt("product_id"));
+                item.setProductName(rs.getString("product_name"));
                 item.setQuantity(rs.getInt("quantity"));
                 item.setPrice(rs.getBigDecimal("price"));
                 
-                // Load product
+                // Load product (optional - may be deleted)
                 productRepo.findById(item.getProductId()).ifPresent(item::setProduct);
                 
                 items.add(item);

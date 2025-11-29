@@ -2,6 +2,8 @@ package com.carstore.repository;
 
 import com.carstore.config.Database;
 import com.carstore.model.Product;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.sql.*;
@@ -10,9 +12,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Product Repository - CRUD operations
+ * Product Repository - CRUD operations with pagination
  */
 public class ProductRepository {
+    
+    private static final Logger log = LoggerFactory.getLogger(ProductRepository.class);
+    private static final int DEFAULT_PAGE_SIZE = 8;
     
     /**
      * Tìm product theo ID
@@ -31,7 +36,7 @@ public class ProductRepository {
             }
             
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error finding product by id: {}", id, e);
         }
         
         return Optional.empty();
@@ -53,23 +58,24 @@ public class ProductRepository {
             }
             
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error fetching all products", e);
         }
         
         return products;
     }
     
     /**
-     * Tìm kiếm theo tên
+     * Pagination - Get products by page
      */
-    public List<Product> search(String keyword) {
+    public List<Product> findAllPaginated(int page, int pageSize) {
         List<Product> products = new ArrayList<>();
-        String sql = "SELECT * FROM products WHERE status = 1 AND name LIKE ? ORDER BY id";
+        String sql = "SELECT * FROM products WHERE status = 1 ORDER BY id LIMIT ? OFFSET ?";
         
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setString(1, "%" + keyword + "%");
+            stmt.setInt(1, pageSize);
+            stmt.setInt(2, (page - 1) * pageSize);
             ResultSet rs = stmt.executeQuery();
             
             while (rs.next()) {
@@ -77,7 +83,132 @@ public class ProductRepository {
             }
             
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error fetching paginated products", e);
+        }
+        
+        return products;
+    }
+    
+    /**
+     * Count total active products
+     */
+    public int countAll() {
+        String sql = "SELECT COUNT(*) FROM products WHERE status = 1";
+        
+        try (Connection conn = Database.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            
+        } catch (SQLException e) {
+            log.error("Error counting products", e);
+        }
+        
+        return 0;
+    }
+    
+    /**
+     * Tìm kiếm theo tên
+     */
+    public List<Product> search(String keyword) {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products WHERE status = 1 AND (name LIKE ? OR description LIKE ?) ORDER BY id";
+        
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            String searchTerm = "%" + keyword + "%";
+            stmt.setString(1, searchTerm);
+            stmt.setString(2, searchTerm);
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                products.add(mapRow(rs));
+            }
+            
+        } catch (SQLException e) {
+            log.error("Error searching products: {}", keyword, e);
+        }
+        
+        return products;
+    }
+    
+    /**
+     * Search with pagination
+     */
+    public List<Product> searchPaginated(String keyword, int page, int pageSize) {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products WHERE status = 1 AND (name LIKE ? OR description LIKE ?) ORDER BY id LIMIT ? OFFSET ?";
+        
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            String searchTerm = "%" + keyword + "%";
+            stmt.setString(1, searchTerm);
+            stmt.setString(2, searchTerm);
+            stmt.setInt(3, pageSize);
+            stmt.setInt(4, (page - 1) * pageSize);
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                products.add(mapRow(rs));
+            }
+            
+        } catch (SQLException e) {
+            log.error("Error searching paginated products: {}", keyword, e);
+        }
+        
+        return products;
+    }
+    
+    /**
+     * Count search results
+     */
+    public int countSearch(String keyword) {
+        String sql = "SELECT COUNT(*) FROM products WHERE status = 1 AND (name LIKE ? OR description LIKE ?)";
+        
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            String searchTerm = "%" + keyword + "%";
+            stmt.setString(1, searchTerm);
+            stmt.setString(2, searchTerm);
+            ResultSet rs = stmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            
+        } catch (SQLException e) {
+            log.error("Error counting search results: {}", keyword, e);
+        }
+        
+        return 0;
+    }
+    
+    /**
+     * Find products by price range
+     */
+    public List<Product> findByPriceRange(BigDecimal minPrice, BigDecimal maxPrice) {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products WHERE status = 1 AND price BETWEEN ? AND ? ORDER BY price";
+        
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setBigDecimal(1, minPrice);
+            stmt.setBigDecimal(2, maxPrice);
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                products.add(mapRow(rs));
+            }
+            
+        } catch (SQLException e) {
+            log.error("Error finding products by price range", e);
         }
         
         return products;
@@ -87,7 +218,7 @@ public class ProductRepository {
      * Tạo product mới
      */
     public Product save(Product product) {
-        String sql = "INSERT INTO products (name, description, price, quantity, image_url) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO products (name, description, price, quantity, image_url, status) VALUES (?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -97,6 +228,7 @@ public class ProductRepository {
             stmt.setBigDecimal(3, product.getPrice());
             stmt.setInt(4, product.getQuantity());
             stmt.setString(5, product.getImageUrl());
+            stmt.setInt(6, product.isActive() ? 1 : 0);
             
             stmt.executeUpdate();
             
@@ -105,8 +237,9 @@ public class ProductRepository {
                 product.setId(keys.getInt(1));
             }
             
+            log.info("Created product: {} (id={})", product.getName(), product.getId());
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error creating product: {}", product.getName(), e);
         }
         
         return product;
@@ -116,7 +249,7 @@ public class ProductRepository {
      * Cập nhật product
      */
     public boolean update(Product product) {
-        String sql = "UPDATE products SET name = ?, description = ?, price = ?, quantity = ?, image_url = ? WHERE id = ?";
+        String sql = "UPDATE products SET name = ?, description = ?, price = ?, quantity = ?, image_url = ?, status = ? WHERE id = ?";
         
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -126,12 +259,17 @@ public class ProductRepository {
             stmt.setBigDecimal(3, product.getPrice());
             stmt.setInt(4, product.getQuantity());
             stmt.setString(5, product.getImageUrl());
-            stmt.setInt(6, product.getId());
+            stmt.setInt(6, product.isActive() ? 1 : 0);
+            stmt.setInt(7, product.getId());
             
-            return stmt.executeUpdate() > 0;
+            boolean updated = stmt.executeUpdate() > 0;
+            if (updated) {
+                log.info("Updated product: {} (id={})", product.getName(), product.getId());
+            }
+            return updated;
             
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error updating product: {}", product.getId(), e);
         }
         
         return false;
@@ -150,10 +288,14 @@ public class ProductRepository {
             stmt.setInt(2, productId);
             stmt.setInt(3, quantityChange);
             
-            return stmt.executeUpdate() > 0;
+            boolean updated = stmt.executeUpdate() > 0;
+            if (updated) {
+                log.debug("Updated quantity for product {}: {}", productId, quantityChange);
+            }
+            return updated;
             
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error updating quantity for product: {}", productId, e);
         }
         
         return false;
@@ -169,10 +311,14 @@ public class ProductRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
+            boolean deleted = stmt.executeUpdate() > 0;
+            if (deleted) {
+                log.info("Soft deleted product id: {}", id);
+            }
+            return deleted;
             
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error deleting product: {}", id, e);
         }
         
         return false;

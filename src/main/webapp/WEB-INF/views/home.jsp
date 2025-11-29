@@ -6,11 +6,66 @@
     <jsp:param name="title" value="Car Store - Home"/>
 </jsp:include>
 
+<!-- Welcome Banner with Role-based greeting -->
+<c:if test="${sessionScope.user != null}">
+    <div class="mb-6 p-4 rounded-lg 
+        <c:choose>
+            <c:when test="${sessionScope.user.role == 'ADMIN'}">bg-gradient-to-r from-red-500 to-red-600</c:when>
+            <c:when test="${sessionScope.user.role == 'MANAGER'}">bg-gradient-to-r from-purple-500 to-purple-600</c:when>
+            <c:otherwise>bg-gradient-to-r from-blue-500 to-blue-600</c:otherwise>
+        </c:choose> text-white shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold">
+                    Welcome back, ${sessionScope.user.fullName}! 
+                    <c:choose>
+                        <c:when test="${sessionScope.user.role == 'ADMIN'}">👑</c:when>
+                        <c:when test="${sessionScope.user.role == 'MANAGER'}">⭐</c:when>
+                        <c:otherwise>🚗</c:otherwise>
+                    </c:choose>
+                </h2>
+                <p class="text-sm opacity-90">
+                    <c:choose>
+                        <c:when test="${sessionScope.user.role == 'ADMIN'}">
+                            You have full administrative access to manage the store.
+                        </c:when>
+                        <c:when test="${sessionScope.user.role == 'MANAGER'}">
+                            You can manage products, orders, and view reports.
+                        </c:when>
+                        <c:otherwise>
+                            Browse our collection and find your dream car!
+                        </c:otherwise>
+                    </c:choose>
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <c:if test="${sessionScope.user.manager}">
+                    <a href="${pageContext.request.contextPath}/admin" 
+                       class="px-4 py-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-cog"></i> Admin Panel
+                    </a>
+                </c:if>
+                <a href="${pageContext.request.contextPath}/profile" 
+                   class="px-4 py-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition">
+                    <i class="fas fa-user"></i> My Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</c:if>
+
 <!-- Banner -->
-<div class="mb-8 rounded-lg overflow-hidden shadow-lg">
+<div class="mb-8 rounded-lg overflow-hidden shadow-lg relative">
     <img src="${pageContext.request.contextPath}/assets/images/banners/banner_01.png" 
          alt="Car Store Banner" 
-         class="w-full h-64 object-cover">
+         class="w-full h-64 object-cover"
+         onerror="this.style.display='none'; this.parentElement.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-blue-800', 'h-64', 'flex', 'items-center', 'justify-center');">
+    <div class="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent flex items-center">
+        <div class="text-white p-8">
+            <h1 class="text-4xl font-bold mb-2">Find Your Dream Car</h1>
+            <p class="text-lg opacity-90">Premium quality vehicles at the best prices</p>
+        </div>
+    </div>
 </div>
 
 <!-- Search Bar -->
@@ -34,6 +89,11 @@
         </div>
     </c:when>
     <c:otherwise>
+        <!-- Product Count -->
+        <div class="mb-4 text-gray-600">
+            Showing ${(currentPage - 1) * pageSize + 1} - ${(currentPage - 1) * pageSize + products.size()} of ${totalProducts} products
+        </div>
+        
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <c:forEach var="product" items="${products}">
                 <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow">
@@ -75,6 +135,56 @@
                 </div>
             </c:forEach>
         </div>
+        
+        <!-- Pagination -->
+        <c:if test="${totalPages > 1}">
+            <div class="mt-8 flex justify-center">
+                <nav class="flex items-center gap-2">
+                    <%-- Previous Button --%>
+                    <c:choose>
+                        <c:when test="${currentPage > 1}">
+                            <a href="${pageContext.request.contextPath}/?page=${currentPage - 1}${not empty keyword ? '&search='.concat(keyword) : ''}" 
+                               class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-100">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="px-4 py-2 bg-gray-100 border rounded-lg text-gray-400 cursor-not-allowed">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </span>
+                        </c:otherwise>
+                    </c:choose>
+                    
+                    <%-- Page Numbers --%>
+                    <c:forEach begin="1" end="${totalPages}" var="i">
+                        <c:choose>
+                            <c:when test="${i == currentPage}">
+                                <span class="px-4 py-2 bg-blue-600 text-white rounded-lg">${i}</span>
+                            </c:when>
+                            <c:otherwise>
+                                <a href="${pageContext.request.contextPath}/?page=${i}${not empty keyword ? '&search='.concat(keyword) : ''}" 
+                                   class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-100">${i}</a>
+                            </c:otherwise>
+                        </c:choose>
+                    </c:forEach>
+                    
+                    <%-- Next Button --%>
+                    <c:choose>
+                        <c:when test="${currentPage < totalPages}">
+                            <a href="${pageContext.request.contextPath}/?page=${currentPage + 1}${not empty keyword ? '&search='.concat(keyword) : ''}" 
+                               class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-100">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="px-4 py-2 bg-gray-100 border rounded-lg text-gray-400 cursor-not-allowed">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </span>
+                        </c:otherwise>
+                    </c:choose>
+                </nav>
+            </div>
+        </c:if>
     </c:otherwise>
 </c:choose>
 

@@ -88,6 +88,27 @@ public class Cart {
     }
     
     /**
+     * Số lượng items (for JSP EL: cart.itemCount)
+     */
+    public int getItemCount() {
+        return items.size();
+    }
+    
+    /**
+     * Alias for getTotalAmount (for JSP EL: cart.total)
+     */
+    public BigDecimal getTotal() {
+        return getTotalAmount();
+    }
+    
+    /**
+     * Get items as Map (for JSP iteration)
+     */
+    public Map<Integer, CartItem> getItemsMap() {
+        return items;
+    }
+    
+    /**
      * Cart Item - mỗi sản phẩm trong giỏ
      */
     public static class CartItem {

@@ -17,12 +17,20 @@
             <h2 class="text-xl font-bold mb-4">Order Summary</h2>
             
             <div class="space-y-4">
-                <c:forEach items="${cart.items}" var="entry">
-                    <c:set var="item" value="${entry.value}"/>
+                <c:forEach items="${cart.items}" var="item">
                     <div class="flex justify-between items-center pb-2 border-b">
                         <div class="flex items-center">
-                            <img src="${pageContext.request.contextPath}${item.product.imageUrl}" alt="${item.product.name}" 
-                                 class="w-12 h-12 object-cover rounded mr-3">
+                            <c:choose>
+                                <c:when test="${not empty item.product.imageUrl}">
+                                    <img src="${pageContext.request.contextPath}${item.product.imageUrl}" alt="${item.product.name}" 
+                                         class="w-12 h-12 object-cover rounded mr-3">
+                                </c:when>
+                                <c:otherwise>
+                                    <div class="w-12 h-12 bg-gray-200 rounded mr-3 flex items-center justify-center">
+                                        <i class="fas fa-car text-gray-400"></i>
+                                    </div>
+                                </c:otherwise>
+                            </c:choose>
                             <div>
                                 <p class="font-semibold text-sm">${item.product.name}</p>
                                 <p class="text-gray-500 text-xs">Qty: ${item.quantity}</p>
