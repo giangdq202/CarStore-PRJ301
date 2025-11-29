@@ -1,0 +1,30 @@
+# Bỏ qua các file không cần thiết
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+nbproject/
+
+# Build
+build/
+.gradle/
+target/
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database (tạo tự động khi chạy)
+data/*.db
+
+# Compiled
+*.class
+
+# Không ignore gradle wrapper
+!gradle/wrapper/gradle-wrapper.jar
