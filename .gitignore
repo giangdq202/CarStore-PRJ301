@@ -1,38 +1,30 @@
 # Bỏ qua các file không cần thiết
 
-# IDE files
+# IDE
 .idea/
 *.iml
 .vscode/
 *.code-workspace
+nbproject/
 
-# NetBeans
-nbproject/private/
+# Build
 build/
-dist/
-nbbuild/
-nbdist/
-
-# Gradle
 .gradle/
-build/
-!gradle/wrapper/gradle-wrapper.jar
+target/
+out/
 
-# OS files
+# OS
 .DS_Store
 Thumbs.db
 
-# Compiled files
-*.class
-*.war
-*.ear
-
-# Log files
+# Logs
 *.log
 
-# Database files (SQLite database sẽ được tạo tự động)
-*.db
+# Database (tạo tự động khi chạy)
+data/*.db
 
-# Thư mục lib cục bộ
-ShoppingManagement/lib/
-ShoppingManagement/web/WEB-INF/lib/*.jar
+# Compiled
+*.class
+
+# Không ignore gradle wrapper
+!gradle/wrapper/gradle-wrapper.jar

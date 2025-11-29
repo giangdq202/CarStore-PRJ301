@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'war'
+    id 'org.gretty' version '4.1.1'
+}
+
+group = 'com.carstore'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Jakarta Servlet API 6.0 (Jakarta EE 10)
+    compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
+    
+    // Jakarta JSP API
+    compileOnly 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:3.1.1'
+    
+    // JSTL 3.0 (Jakarta)
+    implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1'
+    implementation 'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.0'
+    
+    // SQLite JDBC
+    implementation 'org.xerial:sqlite-jdbc:3.44.1.0'
+    
+    // JSON processing (optional, for API)
+    implementation 'com.google.code.gson:gson:2.10.1'
+}
+
+// Gretty - Embedded Jetty 11 (Jakarta EE 10)
+gretty {
+    httpPort = 8080
+    contextPath = '/'
+    servletContainer = 'jetty11'
+}
+
+// Encoding
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+// Copy SQLite driver to runtime
+war {
+    archiveFileName = 'carstore.war'
+}
