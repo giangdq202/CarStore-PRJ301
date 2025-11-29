@@ -42,7 +42,7 @@
             </div>
             <p class="text-gray-500 mt-2">
                 <i class="fas fa-calendar mr-2"></i>
-                Placed on <fmt:formatDate value="${order.createdAt}" pattern="MMMM dd, yyyy 'at' HH:mm"/>
+                Placed on <fmt:formatDate value="${order.createdAtDate}" pattern="MMMM dd, yyyy 'at' HH:mm"/>
             </p>
         </div>
         

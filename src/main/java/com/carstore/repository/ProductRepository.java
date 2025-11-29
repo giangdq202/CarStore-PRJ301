@@ -218,10 +218,10 @@ public class ProductRepository {
      * Tạo product mới
      */
     public Product save(Product product) {
-        String sql = "INSERT INTO products (name, description, price, quantity, image_url, status) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO products (name, description, price, quantity, image_url, status, created_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))";
         
         try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, product.getName());
             stmt.setString(2, product.getDescription());
@@ -232,9 +232,12 @@ public class ProductRepository {
             
             stmt.executeUpdate();
             
-            ResultSet keys = stmt.getGeneratedKeys();
-            if (keys.next()) {
-                product.setId(keys.getInt(1));
+            // SQLite: get last inserted id
+            try (Statement idStmt = conn.createStatement();
+                 ResultSet rs = idStmt.executeQuery("SELECT last_insert_rowid()")) {
+                if (rs.next()) {
+                    product.setId(rs.getInt(1));
+                }
             }
             
             log.info("Created product: {} (id={})", product.getName(), product.getId());
@@ -336,6 +339,17 @@ public class ProductRepository {
         product.setQuantity(rs.getInt("quantity"));
         product.setImageUrl(rs.getString("image_url"));
         product.setActive(rs.getInt("status") == 1);
+        
+        // Parse created_at if exists
+        String createdAtStr = rs.getString("created_at");
+        if (createdAtStr != null) {
+            try {
+                product.setCreatedAt(java.time.LocalDateTime.parse(createdAtStr.replace(" ", "T")));
+            } catch (Exception e) {
+                // Ignore parse errors
+            }
+        }
+        
         return product;
     }
 }

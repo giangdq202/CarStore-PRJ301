@@ -50,8 +50,10 @@
                             <tr class="border-t hover:bg-gray-50">
                                 <td class="px-4 py-3">
                                     <div class="flex items-center">
-                                        <img src="${pageContext.request.contextPath}${product.imageUrl}" alt="${product.name}" 
-                                             class="w-12 h-12 object-cover rounded mr-3">
+                                        <img src="${pageContext.request.contextPath}/assets/images/products/car${(product.id % 2) + 1}.jpg" 
+                                             alt="${product.name}" 
+                                             class="w-12 h-12 object-cover rounded mr-3"
+                                             onerror="this.src='${pageContext.request.contextPath}/assets/images/products/car1.jpg'">
                                         <div>
                                             <p class="font-semibold">${product.name}</p>
                                             <p class="text-gray-500 text-sm truncate max-w-xs">${product.description}</p>

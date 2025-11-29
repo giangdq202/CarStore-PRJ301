@@ -76,7 +76,7 @@
                                     </c:choose>
                                 </td>
                                 <td class="px-4 py-3 text-center text-gray-500 text-sm">
-                                    <fmt:formatDate value="${order.createdAt}" pattern="MMM dd, yyyy"/>
+                                    <fmt:formatDate value="${order.createdAtDate}" pattern="MMM dd, yyyy"/>
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <div class="flex justify-center gap-2">

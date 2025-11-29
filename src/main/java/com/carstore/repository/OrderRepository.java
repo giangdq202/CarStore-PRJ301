@@ -7,6 +7,8 @@ import com.carstore.model.Order.Status;
 
 import java.math.BigDecimal;
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -104,7 +106,7 @@ public class OrderRepository {
      * Tạo order mới
      */
     public Order save(Order order) {
-        String sqlOrder = "INSERT INTO orders (user_id, total_amount, status) VALUES (?, ?, ?)";
+        String sqlOrder = "INSERT INTO orders (user_id, total_amount, status, created_at) VALUES (?, ?, ?, datetime('now'))";
         String sqlItem = "INSERT INTO order_items (order_id, product_id, product_name, quantity, price) VALUES (?, ?, ?, ?, ?)";
         String sqlLastId = "SELECT last_insert_rowid()";
         
@@ -215,6 +217,20 @@ public class OrderRepository {
         order.setUserId(rs.getInt("user_id"));
         order.setTotalAmount(rs.getBigDecimal("total_amount"));
         order.setStatus(Status.valueOf(rs.getString("status")));
+        
+        // Parse created_at (SQLite stores as text)
+        String createdAtStr = rs.getString("created_at");
+        if (createdAtStr != null && !createdAtStr.isEmpty()) {
+            try {
+                // SQLite datetime format: "yyyy-MM-dd HH:mm:ss"
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                order.setCreatedAt(LocalDateTime.parse(createdAtStr, formatter));
+            } catch (Exception e) {
+                // Fallback to now if parse fails
+                order.setCreatedAt(LocalDateTime.now());
+            }
+        }
+        
         return order;
     }
 }

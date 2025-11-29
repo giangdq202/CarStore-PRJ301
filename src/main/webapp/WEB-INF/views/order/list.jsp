@@ -30,7 +30,7 @@
                             <div>
                                 <span class="font-bold">Order #${order.id}</span>
                                 <span class="text-gray-500 ml-4">
-                                    <fmt:formatDate value="${order.createdAt}" pattern="MMM dd, yyyy HH:mm"/>
+                                    <fmt:formatDate value="${order.createdAtDate}" pattern="MMM dd, yyyy HH:mm"/>
                                 </span>
                             </div>
                             <div class="flex items-center gap-4">

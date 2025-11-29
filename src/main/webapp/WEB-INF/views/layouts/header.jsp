@@ -19,18 +19,41 @@
                 </a>
                 
                 <div class="flex items-center space-x-6">
-                    <a href="${pageContext.request.contextPath}/" class="hover:text-blue-200">
-                        <i class="fas fa-home"></i> Home
-                    </a>
+                    <%-- Manager/Admin: Show Dashboard instead of Home --%>
+                    <c:choose>
+                        <c:when test="${sessionScope.user != null && sessionScope.user.manager}">
+                            <a href="${pageContext.request.contextPath}/admin" class="hover:text-blue-200">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="${pageContext.request.contextPath}/" class="hover:text-blue-200">
+                                <i class="fas fa-home"></i> Home
+                            </a>
+                        </c:otherwise>
+                    </c:choose>
                     
-                    <a href="${pageContext.request.contextPath}/cart" class="hover:text-blue-200 relative">
-                        <i class="fas fa-shopping-cart"></i> Cart
-                        <c:if test="${sessionScope.cart != null && sessionScope.cart.size() > 0}">
-                            <span class="absolute -top-2 -right-2 bg-red-500 text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                                ${sessionScope.cart.size()}
-                            </span>
-                        </c:if>
-                    </a>
+                    <%-- Hide Cart for Manager/Admin --%>
+                    <c:if test="${sessionScope.user == null || !sessionScope.user.manager}">
+                        <a href="${pageContext.request.contextPath}/cart" class="hover:text-blue-200 relative">
+                            <i class="fas fa-shopping-cart"></i> Cart
+                            <c:if test="${sessionScope.cart != null && sessionScope.cart.size() > 0}">
+                                <span class="absolute -top-2 -right-2 bg-red-500 text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                                    ${sessionScope.cart.size()}
+                                </span>
+                            </c:if>
+                        </a>
+                    </c:if>
+                    
+                    <%-- Quick links for Manager/Admin --%>
+                    <c:if test="${sessionScope.user != null && sessionScope.user.manager}">
+                        <a href="${pageContext.request.contextPath}/admin/products" class="hover:text-blue-200">
+                            <i class="fas fa-boxes"></i> Products
+                        </a>
+                        <a href="${pageContext.request.contextPath}/admin/orders" class="hover:text-blue-200">
+                            <i class="fas fa-clipboard-list"></i> Orders
+                        </a>
+                    </c:if>
                     
                     <c:choose>
                         <c:when test="${sessionScope.user != null}">

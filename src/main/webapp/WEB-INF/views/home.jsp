@@ -98,14 +98,12 @@
             <c:forEach var="product" items="${products}">
                 <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow">
                     <div class="h-48 bg-gray-200 flex items-center justify-center">
-                        <c:choose>
-                            <c:when test="${not empty product.imageUrl}">
-                                <img src="${pageContext.request.contextPath}${product.imageUrl}" alt="${product.name}" class="h-full w-full object-cover">
-                            </c:when>
-                            <c:otherwise>
-                                <i class="fas fa-car text-6xl text-gray-400"></i>
-                            </c:otherwise>
-                        </c:choose>
+                        <%-- Random image based on product id --%>
+                        <img src="${pageContext.request.contextPath}/assets/images/products/car${(product.id % 2) + 1}.jpg" 
+                             alt="${product.name}" 
+                             class="h-full w-full object-cover"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <i class="fas fa-car text-6xl text-gray-400" style="display:none;"></i>
                     </div>
                     <div class="p-4">
                         <h3 class="text-lg font-semibold text-gray-800 mb-2">${product.name}</h3>
@@ -118,19 +116,37 @@
                                 ${product.inStock ? 'In Stock' : 'Out of Stock'} (${product.quantity})
                             </span>
                         </div>
-                        <form action="${pageContext.request.contextPath}/cart/add" method="post" class="mt-4">
-                            <input type="hidden" name="productId" value="${product.id}">
-                            <div class="flex gap-2">
-                                <input type="number" name="quantity" value="1" min="1" max="${product.quantity}"
-                                       class="w-20 px-2 py-2 border rounded text-center" 
-                                       ${!product.inStock ? 'disabled' : ''}>
-                                <button type="submit" 
-                                        class="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:bg-gray-400"
-                                        ${!product.inStock ? 'disabled' : ''}>
-                                    <i class="fas fa-cart-plus"></i> Add to Cart
-                                </button>
-                            </div>
-                        </form>
+                        
+                        <%-- Manager/Admin: Show Edit button instead of Add to Cart --%>
+                        <c:choose>
+                            <c:when test="${sessionScope.user != null && sessionScope.user.manager}">
+                                <div class="mt-4 flex gap-2">
+                                    <a href="${pageContext.request.contextPath}/admin/products/edit?id=${product.id}" 
+                                       class="flex-1 bg-purple-600 text-white py-2 rounded hover:bg-purple-700 text-center">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="${pageContext.request.contextPath}/admin/products" 
+                                       class="flex-1 bg-gray-600 text-white py-2 rounded hover:bg-gray-700 text-center">
+                                        <i class="fas fa-cog"></i> Manage
+                                    </a>
+                                </div>
+                            </c:when>
+                            <c:otherwise>
+                                <form action="${pageContext.request.contextPath}/cart/add" method="post" class="mt-4">
+                                    <input type="hidden" name="productId" value="${product.id}">
+                                    <div class="flex gap-2">
+                                        <input type="number" name="quantity" value="1" min="1" max="${product.quantity}"
+                                               class="w-20 px-2 py-2 border rounded text-center" 
+                                               ${!product.inStock ? 'disabled' : ''}>
+                                        <button type="submit" 
+                                                class="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:bg-gray-400"
+                                                ${!product.inStock ? 'disabled' : ''}>
+                                            <i class="fas fa-cart-plus"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </form>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </div>
             </c:forEach>

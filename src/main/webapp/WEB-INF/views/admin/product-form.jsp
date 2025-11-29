@@ -63,13 +63,9 @@
                 </div>
             </div>
             
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="imageUrl">
-                    Image URL
-                </label>
-                <input type="url" id="imageUrl" name="imageUrl" value="${product.imageUrl}"
-                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                       placeholder="https://example.com/image.jpg">
+            <div class="mb-6 bg-gray-50 p-3 rounded-lg text-sm text-gray-600">
+                <i class="fas fa-info-circle text-blue-500 mr-1"></i>
+                Product image will be randomly assigned from available car images.
             </div>
             
             <div class="mb-6">

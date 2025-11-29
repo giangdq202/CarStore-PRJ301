@@ -7,6 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import com.carstore.model.User;
 import java.io.IOException;
 import java.util.List;
 
@@ -22,6 +23,13 @@ public class HomeController extends BaseController {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
+        
+        // Redirect Manager/Admin to Admin dashboard
+        User user = getCurrentUser(req);
+        if (user != null && user.isManager()) {
+            resp.sendRedirect(req.getContextPath() + "/admin");
+            return;
+        }
         
         // Pagination params
         int page = parseInt(req.getParameter("page"), 1);

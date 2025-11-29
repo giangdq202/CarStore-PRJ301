@@ -37,17 +37,19 @@
             </div>
         </div>
         
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="p-3 bg-purple-100 rounded-full mr-4">
-                    <i class="fas fa-users text-purple-600 text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-gray-500 text-sm">Users</p>
-                    <p class="text-2xl font-bold">${stats.userCount}</p>
+        <c:if test="${sessionScope.user.role == 'ADMIN'}">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-purple-100 rounded-full mr-4">
+                        <i class="fas fa-users text-purple-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Users</p>
+                        <p class="text-2xl font-bold">${stats.userCount}</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </c:if>
         
         <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center">
@@ -84,14 +86,16 @@
             </div>
         </a>
         
-        <a href="${pageContext.request.contextPath}/admin/users" 
-           class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-            <div class="text-center">
-                <i class="fas fa-users text-4xl text-purple-600 mb-4"></i>
-                <h3 class="text-xl font-bold mb-2">Manage Users</h3>
-                <p class="text-gray-500">View and manage user accounts</p>
-            </div>
-        </a>
+        <c:if test="${sessionScope.user.role == 'ADMIN'}">
+            <a href="${pageContext.request.contextPath}/admin/users" 
+               class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                <div class="text-center">
+                    <i class="fas fa-users text-4xl text-purple-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Manage Users</h3>
+                    <p class="text-gray-500">View and manage user accounts</p>
+                </div>
+            </a>
+        </c:if>
     </div>
     
     <!-- Recent Orders -->
@@ -142,7 +146,7 @@
                                     </c:choose>
                                 </td>
                                 <td class="px-4 py-3 text-center text-gray-500 text-sm">
-                                    <fmt:formatDate value="${order.createdAt}" pattern="MMM dd, HH:mm"/>
+                                    <fmt:formatDate value="${order.createdAtDate}" pattern="MMM dd, HH:mm"/>
                                 </td>
                             </tr>
                         </c:forEach>

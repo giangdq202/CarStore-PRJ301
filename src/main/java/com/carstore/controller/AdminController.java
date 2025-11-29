@@ -77,6 +77,13 @@ public class AdminController extends BaseController {
                 forward(req, resp, "admin/order-detail.jsp");
             }
             case "/users" -> {
+                // Only ADMIN can manage users
+                User currentUser = getCurrentUser(req);
+                if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                    flashError(req, "Access denied. Only Admin can manage users.");
+                    redirect(req, resp, "/admin");
+                    return;
+                }
                 String role = req.getParameter("role");
                 List<User> users;
                 if (role != null && !role.isEmpty()) {
